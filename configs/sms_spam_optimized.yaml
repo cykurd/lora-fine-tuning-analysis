@@ -1,0 +1,39 @@
+dataset:
+  name: sms_spam
+  source: url
+  url: https://archive.ics.uci.edu/ml/machine-learning-databases/00228/smsspamcollection.zip
+  text_column: text
+  label_column: label
+  val_ratio: 0.2
+  seed: 42
+
+model:
+  name: bert-base-uncased
+  num_labels: 2
+
+lora:
+  enabled: true
+  r: 16                    # Increased from 8 to 16
+  alpha: 64                # Increased from 32 to 64
+  dropout: 0.1             # Increased from 0.05 to 0.1
+  target_modules: [        # Expanded target modules
+    "query", "value", "key", 
+    "output.dense", 
+    "intermediate.dense",   # Added intermediate layers
+    "pooler.dense"         # Added pooler layer
+  ]
+
+training:
+  output_dir: runs/sms_spam_optimized
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 32
+  num_train_epochs: 3      # Increased from 2 to 3
+  learning_rate: 3e-5      # Slightly reduced from 5e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1        # Increased from 0.06 to 0.1
+  logging_steps: 50
+  eval_strategy: epoch
+  save_strategy: epoch
+  load_best_model_at_end: true
+  metric_for_best_model: f1
+  greater_is_better: true
